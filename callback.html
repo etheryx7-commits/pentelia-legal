@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Pentelia OAuth Callback</title>
+  <style>
+    body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;max-width:680px;margin:48px auto;padding:0 20px;line-height:1.6;background:#11100E;color:#EFE7D8}
+    h1{color:#E6D8BD} .box{background:#1A1815;border:1px solid #2E2A24;border-radius:10px;padding:18px;word-break:break-all;font-family:Consolas,monospace;font-size:0.9rem}
+    button{margin-top:12px;padding:10px 16px;background:#7FA6CC;color:#11100E;border:0;border-radius:6px;font-weight:700;cursor:pointer}
+  </style>
+</head>
+<body>
+  <h1>Pentelia TikTok Authorization</h1>
+  <p id="status">Checking authorization response...</p>
+  <div id="codeBox" class="box" style="display:none"></div>
+  <button id="copyBtn" style="display:none">Copy authorization code</button>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get('code');
+    const error = params.get('error');
+    const statusEl = document.getElementById('status');
+    const codeBox = document.getElementById('codeBox');
+    const copyBtn = document.getElementById('copyBtn');
+    if (error) {
+      statusEl.textContent = 'Authorization returned an error: ' + error + ' (' + (params.get('error_description') || '') + ')';
+    } else if (code) {
+      statusEl.textContent = 'Authorization received! Forwarding to local Pentelia uploader (127.0.0.1:8787)... If the page does not redirect automatically, copy the code below:';
+      codeBox.style.display = 'block';
+      codeBox.textContent = code;
+      copyBtn.style.display = 'inline-block';
+      copyBtn.onclick = () => { navigator.clipboard.writeText(code); copyBtn.textContent = 'Copied!'; };
+      // Try automatic handoff to local listener started by tiktok-auth.mjs
+      setTimeout(() => { window.location.href = 'http://127.0.0.1:8787/callback' + window.location.search; }, 400);
+    } else {
+      statusEl.textContent = 'Ready as OAuth 2.0 redirect URI for Pentelia.';
+    }
+  </script>
+</body>
+</html>
